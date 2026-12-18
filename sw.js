@@ -1,6 +1,6 @@
 /* Хранит приложение на телефоне: сначала сеть (3 секунды), без неё — сохранённая копия */
-const CACHE = 'csharp-v1';
-const FILES = ['./', 'index.html', 'lessons.js', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
+const CACHE = 'csharp-f4ef8d43';
+const FILES = ['./', 'index.html', 'core.js', 'lessons.js', 'results.json', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {

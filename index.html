@@ -13,20 +13,22 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <style>
-:root{color-scheme:dark;--bg:#14201d;--card:#1e2d29;--line:#34473f;--text:#eef4f0;--dim:#a3b5ac;--acc:#ffc857;--on-acc:#2a1f00;--ok:#6fdc9a;--bad:#ff8f7d;--code:#0d1614;--kw:#8fc7ff;--str:#f5b78a;--num:#b8e08c;--com:#7f9389}
+:root{color-scheme:dark;--bg:#14201d;--card:#1e2d29;--card2:#263832;--line:#34473f;--text:#eef4f0;--dim:#a3b5ac;--acc:#ffc857;--on-acc:#2a1f00;--ok:#6fdc9a;--bad:#ff8f7d;--code:#0d1614;--kw:#8fc7ff;--str:#f5b78a;--num:#b8e08c;--com:#7f9389;--typ:#7fe0d0}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:17px/1.45 -apple-system,system-ui,"Segoe UI",sans-serif;overflow:hidden;overscroll-behavior:none}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;touch-action:manipulation;cursor:pointer}
-button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #app{position:fixed;top:0;left:0;right:0;height:100dvh;display:flex;flex-direction:column;max-width:560px;margin:0 auto}
-header{padding:calc(env(safe-area-inset-top) + 12px) 18px 10px;display:flex;align-items:center;gap:14px;flex:none}
+header{padding:calc(env(safe-area-inset-top) + 10px) 18px 8px;display:flex;align-items:center;gap:8px;flex:none}
 main{flex:1;overflow-y:auto;padding:8px 18px 24px;-webkit-overflow-scrolling:touch}
 footer{flex:none;padding:12px 18px calc(env(safe-area-inset-bottom) + 12px);border-top:1px solid var(--line)}
 footer:empty{display:none}
 .kb footer{padding-bottom:10px}
 h1{font-size:26px;line-height:1.2;margin:0}
-h2{font-size:22px;line-height:1.25;margin:6px 0 10px;text-wrap:balance}
+h2{font-size:21px;line-height:1.3;margin:4px 0 12px;text-wrap:balance}
 p{margin:0 0 14px}
+code{font:15px ui-monospace,Menlo,Consolas,monospace;background:var(--code);padding:1px 5px;border-radius:5px}
 .dim{color:var(--dim)}
 .stats{margin-left:auto;text-align:right;font-size:15px;color:var(--dim);line-height:1.3}
 .stats b{color:var(--text)}
@@ -35,212 +37,275 @@ p{margin:0 0 14px}
 .ghost{background:var(--card);color:var(--text)}
 .row{display:flex;gap:10px}
 .mod{font-size:19px;font-weight:650;margin:26px 0 10px}
-.les{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:13px 14px;border-radius:14px;background:var(--card);margin-bottom:8px;min-height:60px}
+.mod small{font-weight:400;color:var(--dim);font-size:15px;margin-left:6px}
+.les{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:12px 14px;border-radius:14px;background:var(--card);margin-bottom:8px;min-height:60px}
 .les i{font-style:normal;flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line);font-size:15px;font-weight:650}
 .les.done i{background:var(--ok);border-color:var(--ok);color:#06210f}
 .les.next{outline:2px solid var(--acc)}
-.les.next i{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+.les.next i,.les.go i{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
 .les small{display:block;color:var(--dim);font-size:14px}
-.x{width:44px;height:44px;margin:-8px 0 -8px -12px;font-size:26px;color:var(--dim)}
-.bar{flex:1;height:10px;border-radius:5px;background:var(--card);overflow:hidden}
-.bar div{height:100%;background:var(--acc);border-radius:5px;transition:width .25s}
-pre{margin:0 0 16px;padding:14px;border-radius:12px;background:var(--code);font:15.5px/1.75 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.les small em{font-style:normal;color:var(--acc)}
+.nav{width:44px;height:44px;flex:none;font-size:26px;color:var(--dim);border-radius:10px}
+.nav:disabled{opacity:.25}
+.bar{flex:1;height:10px;border-radius:5px;background:var(--card);overflow:hidden;position:relative}
+.bar div{position:absolute;inset:0 auto 0 0;background:var(--acc);border-radius:5px;transition:width .25s}
+.bar .seen{background:var(--line)}
+.step{font-size:14px;color:var(--dim);min-width:46px;text-align:center}
+pre{margin:0 0 14px;padding:13px 14px;border-radius:12px;background:var(--code);font:15.5px/1.75 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
 pre.out{border:1px dashed var(--line);background:none;line-height:1.45}
 .lbl{font-size:14px;color:var(--dim);margin:0 0 5px}
-.k{color:var(--kw)}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com)}
-.slot{display:inline-block;min-width:46px;min-height:30px;line-height:28px;padding:0 8px;border-radius:8px;border:1.5px dashed var(--dim);text-align:center;vertical-align:middle;font:inherit;line-height:26px}
+.k{color:var(--kw)}.s{color:var(--str)}.n{color:var(--num)}.c{color:var(--com)}.t{color:var(--typ)}
+.slot{display:inline-block;min-width:46px;min-height:30px;padding:0 8px;border-radius:8px;border:1.5px dashed var(--dim);text-align:center;vertical-align:middle;font:inherit;line-height:26px}
 .slot.cur{border-color:var(--acc);border-style:solid}
 .slot.full{background:var(--card);border:1.5px solid var(--line)}
 pre input{font:inherit;font-size:16px;line-height:1.4;color:var(--text);background:var(--card);border:1.5px solid var(--acc);border-radius:8px;padding:3px 7px;max-width:100%;vertical-align:middle}
 .good{border-color:var(--ok)!important;border-style:solid!important}
 .wrong{border-color:var(--bad)!important;border-style:solid!important}
 .bank{display:flex;flex-wrap:wrap;gap:10px}
-.chip{min-height:46px;padding:8px 16px;border-radius:12px;background:var(--card);border:1.5px solid var(--line);font:16px/1.4 ui-monospace,Menlo,Consolas,monospace;text-align:left;overflow-wrap:anywhere}
+.chip{min-height:46px;padding:8px 16px;border-radius:12px;background:var(--card);border:1.5px solid var(--line);font:16px/1.4 ui-monospace,Menlo,Consolas,monospace;text-align:left;overflow-wrap:anywhere;white-space:pre-wrap}
 .chip.used{opacity:.22}
 .lines .chip{width:100%;margin-bottom:8px;display:block}
 .drop{min-height:60px;border-radius:12px;padding:10px 10px 2px;background:var(--code);margin-bottom:16px}
 .drop .hintline{color:var(--dim);padding:8px 4px 14px;font-size:15px}
 .opt{display:block;width:100%;text-align:left;padding:14px 16px;min-height:54px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);margin-bottom:10px}
 .opt.sel{border-color:var(--acc)}
+.lns{padding:8px 6px}
+.ln{display:block;width:100%;text-align:left;font:inherit;padding:3px 8px;border-radius:8px;border:1.5px solid transparent;min-height:34px;white-space:pre-wrap}
+.ln.sel{border-color:var(--acc);background:var(--card)}
 textarea{width:100%;min-height:92px;font:16px/1.5 ui-monospace,Menlo,Consolas,monospace;color:var(--text);background:var(--card);border:1.5px solid var(--acc);border-radius:12px;padding:12px;resize:none}
 .keys{display:flex;gap:6px;overflow-x:auto;margin:-2px -18px 10px;padding:2px 18px;scrollbar-width:none}
 .keys::-webkit-scrollbar{display:none}
 .keys button{flex:none;min-width:42px;height:42px;border-radius:10px;background:var(--card);font:17px ui-monospace,Menlo,Consolas,monospace}
-.fb{margin-bottom:12px}
-.fb b{display:block;font-size:18px}
-.fb.ok b{color:var(--ok)}.fb.no b{color:var(--bad)}
-.fb pre{margin:8px 0 0;padding:10px 12px;max-height:26vh;overflow-y:auto}
-.link{color:var(--dim);text-decoration:underline;text-underline-offset:3px;min-height:44px}
+.fb{margin-bottom:12px;max-height:48dvh;overflow-y:auto;overscroll-behavior:contain}
+.fb>b{display:block;font-size:18px;margin-bottom:2px}
+.fb.ok>b{color:var(--ok)}.fb.no>b{color:var(--bad)}
+.fb pre{margin:6px 0 10px;padding:10px 12px;font-size:14.5px;line-height:1.55}
+.fb p{margin:0 0 8px}
+.fb .lbl{margin:10px 0 2px}
+.res-err{border-left:3px solid var(--bad);padding:8px 12px;background:var(--code);border-radius:0 10px 10px 0;margin:6px 0 10px;font-size:15.5px}
+.res-err small{display:block;color:var(--dim);margin-top:3px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.link{color:var(--dim);text-decoration:underline;text-underline-offset:3px;min-height:44px;margin-right:18px}
 .end{min-height:100%;display:flex;flex-direction:column;justify-content:center}
 .end .num{font-size:64px;font-weight:700;line-height:1;color:var(--acc)}
+#sheet{position:fixed;inset:0;background:rgba(5,10,9,.6);display:none;z-index:9;align-items:flex-end;justify-content:center}
+#sheet.on{display:flex}
+#sheet>div{background:var(--bg);width:100%;max-width:560px;max-height:88dvh;border-radius:18px 18px 0 0;display:flex;flex-direction:column;border-top:1px solid var(--line)}
+#sheet .top{display:flex;align-items:center;padding:12px 10px 8px 18px;font-weight:650;font-size:18px}
+#sheet .top button{margin-left:auto}
+#sheet .body{overflow-y:auto;padding:0 18px calc(env(safe-area-inset-bottom) + 20px)}
+.xl{margin-bottom:12px;border-radius:12px;background:var(--card);overflow:hidden}
+.xl>button{display:block;width:100%;text-align:left;padding:10px 12px;font:15px/1.6 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.xl .ex{padding:2px 12px 12px;font-size:15.5px;display:none}
+.xl.on .ex{display:block}
+.xl.on>button{background:var(--card2)}
+.ex .sum{margin:6px 0 8px}
+.ex dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 10px}
+.ex dt{font:14px ui-monospace,Menlo,Consolas,monospace;background:var(--code);border-radius:6px;padding:1px 6px;align-self:start;max-width:40vw;overflow-wrap:anywhere}
+.ex dd{margin:0;color:var(--dim)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <div id="app"><header id="head"></header><main id="main"></main><footer id="foot"></footer></div>
+<div id="sheet" role="dialog" aria-modal="true" aria-label="Разбор кода"><div><div class="top">Разбор кода<button class="nav" id="sheetX" aria-label="Закрыть">×</button></div><div class="body" id="sheetBody"></div></div></div>
+<script src="core.js"></script>
 <script src="lessons.js"></script>
 <script>
 'use strict';
-const $ = id => document.getElementById(id), DAY = 864e5, KEY = 'csharp-v1';
-const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-const LESSONS = COURSE.flatMap(m => m.lessons);
+const { esc, paint, fill, norm, normOut, explainLine } = CORE;
+const $ = id => document.getElementById(id), qa = s => [...document.querySelectorAll(s)];
+const DAY = 864e5, KEY = 'csharp-v1';
+const LESSONS = COURSE.flatMap(m => m.lessons.map(l => (l.mod = m.title, l)));
 const CARDS = {};
-LESSONS.forEach(l => l.cards.forEach((c, i) => { c.id = l.id + ':' + i; CARDS[c.id] = c; }));
+LESSONS.forEach(l => [...l.cards, ...(l.extra || [])].forEach(c => { CARDS[c.id] = c; c.lid = l.id; }));
+const tasks = l => l.cards.filter(c => c.t !== 'info').length;
+let RES = null;
+fetch('results.json').then(r => r.json()).then(j => RES = j).catch(() => {});
 
 /* ---------- прогресс ---------- */
-let S = { xp:0, done:{}, rev:{}, days:[] };
+let S = { xp:0, done:{}, rev:{}, days:[], stat:{}, run:null };
 try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 const dayNo = (t = Date.now()) => Math.floor((t - new Date(t).getTimezoneOffset() * 6e4) / DAY);
-function streak() {
-  let d = dayNo(), n = 0;
-  if (!S.days.includes(d)) d--;
-  while (S.days.includes(d)) { n++; d--; }
-  return n;
-}
+function streak() { let d = dayNo(), n = 0; if (!S.days.includes(d)) d--; while (S.days.includes(d)) { n++; d--; } return n; }
 const touchDay = () => { const d = dayNo(); if (!S.days.includes(d)) S.days.push(d); };
 /* ошибка возвращается сегодня, потом через 1, 3 и 7 дней */
 const GAPS = [0, 1, 3, 7];
-const due = () => Object.keys(S.rev).filter(id => CARDS[id] && S.rev[id].d <= dayNo());
-function schedule(id, clean) {
+const due = lid => Object.keys(S.rev).filter(id => CARDS[id] && S.rev[id].d <= dayNo() && (!lid || CARDS[id].lid === lid));
+function schedule(id, clean, mode) {
   const r = S.rev[id];
   if (!clean) S.rev[id] = { b:0, d:dayNo() };
-  else if (r && run.mode === 'train') {
-    const b = r.b + 1;
-    if (b >= GAPS.length) delete S.rev[id]; else S.rev[id] = { b, d: dayNo() + GAPS[b] };
-  }
+  else if (r && mode !== 'lesson') { const b = r.b + 1; if (b >= GAPS.length) delete S.rev[id]; else S.rev[id] = { b, d: dayNo() + GAPS[b] }; }
 }
-
-/* ---------- код ---------- */
-const KW = /^(int|double|string|char|bool|var|true|false|if|else|while|for|break|continue|new)$/;
-function paint(code) {
-  return code.replace(/(\/\/[^\n]*)|(\$?"[^"\n]*"|'[^'\n]*')|(___)|([A-Za-z_]\w*)|(\d+(?:\.\d+)?)|([\s\S])/g,
-    (m, com, str, gap, word, num) => com ? `<span class="c">${esc(m)}</span>` : str ? `<span class="s">${esc(m)}</span>`
-      : word && KW.test(word) ? `<span class="k">${m}</span>` : num ? `<span class="n">${m}</span>` : esc(m));
+/* слабые темы: доля ошибок с первой попытки по урокам */
+function weak() {
+  return LESSONS.map(l => { const s = S.stat[l.id] || { ok:0, bad:0 }; const n = s.ok + s.bad; return { l, bad: s.bad, rate: n ? s.bad / n : 0, due: due(l.id).length }; })
+    .filter(x => x.bad >= 2 && x.rate >= .15 || x.due).sort((a, b) => b.due - a.due || b.rate - a.rate).slice(0, 4);
 }
-const fill = (code, parts) => { let i = 0; return code.replace(/___/g, () => parts[i++]); };
-/* айфон подставляет «умные» кавычки и тире; лишние пробелы в коде не ошибка */
-function norm(s) {
-  s = s.replace(/[“”„«»]/g, '"').replace(/[‘’]/g, "'").replace(/—/g, '--').replace(/–/g, '-').replace(/ /g, ' ').trim();
-  return s.split(/("[^"]*")/).map((p, i) => i % 2 ? p : p.replace(/\s+/g, ' ').replace(/ ?([^\w\s]) ?/g, '$1')).join('');
-}
-const normOut = s => s.replace(/\r/g, '').split('\n').map(x => x.trimEnd()).join('\n').trim();
-const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 /* ---------- главный экран ---------- */
 function home() {
-  run = null;
+  closeSheet();
   const next = LESSONS.find(l => !S.done[l.id]), n = due().length, st = streak();
   $('head').innerHTML = `<h1>C# в дороге</h1><div class="stats"><b>${S.xp}</b> очков<br>${st ? `<b>${st}</b> дн. подряд` : 'начни серию'}</div>`;
-  let h = '', num = 0;
-  const trained = LESSONS.some(l => S.done[l.id]);
-  if (trained) h += `<button class="les" id="train"><i>↻</i><span>Тренировка<small>${n ? `Ошибок на повторение: ${n}` : 'Случайные задания из пройденного'}</small></span></button>`;
+  let h = '';
+  const r = S.run && S.run.ids.every(id => CARDS[id]) ? S.run : null;
+  if (r) h += `<button class="les go" id="resume"><i>▶</i><span>Продолжить: ${esc(runTitle(r))}<small>Шаг ${r.i + 1} из ${r.ids.length}</small></span></button>`;
+  const any = LESSONS.some(l => S.done[l.id]);
+  if (any) h += `<button class="les" id="train"><i>↻</i><span>Тренировка<small>${n ? `Ошибок на повторение: ${n}. ` : ''}Задания из пройденного, больше — по слабым темам</small></span></button>`;
+  const w = weak();
+  if (w.length) {
+    h += `<div class="mod">Слабые темы <small>закрепить</small></div>`;
+    w.forEach(x => h += `<button class="les" data-t="${x.l.id}"><i>!</i><span>${esc(x.l.title)}<small>${x.due ? `На повторение: ${x.due}. ` : ''}Ошибок с первой попытки: ${Math.round(x.rate * 100)}%</small></span></button>`);
+  }
+  let num = 0;
   COURSE.forEach(m => {
-    h += `<div class="mod">${m.title}</div>`;
+    const dn = m.lessons.filter(l => S.done[l.id]).length;
+    h += `<div class="mod">${esc(m.title)} <small>${dn}/${m.lessons.length}</small></div>`;
     m.lessons.forEach(l => {
       num++;
-      const d = S.done[l.id], k = l.cards.filter(c => c.t !== 'info').length;
-      h += `<button class="les ${d ? 'done' : l === next ? 'next' : ''}" data-l="${l.id}"><i>${d ? '✓' : num}</i><span>${l.title}<small>${d ? `С первой попытки: ${d.best} из ${k}` : `Заданий: ${k}`}</small></span></button>`;
+      const d = S.done[l.id], k = tasks(l), fresh = d && d.n && k > d.n ? k - d.n : 0;
+      h += `<button class="les ${d ? 'done' : l === next ? 'next' : ''}" data-l="${l.id}"><i>${d ? '✓' : num}</i><span>${esc(l.title)}<small>${d ? `С первой попытки: ${Math.min(d.best, k)} из ${k}` : `Заданий: ${k}`}${fresh ? ` · <em>новых: ${fresh}</em>` : d && !d.n ? ' · <em>урок обновлён</em>' : ''}</small></span></button>`;
     });
   });
   $('main').innerHTML = h; $('foot').innerHTML = '';
   $('main').scrollTop = 0;
-  document.querySelectorAll('[data-l]').forEach(b => b.onclick = () => start('lesson', LESSONS.find(l => l.id === b.dataset.l)));
-  if (trained) $('train').onclick = () => start('train');
-  const cur = document.querySelector('.les.next'); if (cur && trained) cur.scrollIntoView({ block:'center' });
+  qa('[data-l]').forEach(b => b.onclick = () => openLesson(b.dataset.l));
+  qa('[data-t]').forEach(b => b.onclick = () => start('topic', b.dataset.t));
+  if (any) $('train').onclick = () => start('train');
+  if (r) $('resume').onclick = () => { run = S.run; show(); };
+  const cur = document.querySelector('.les.next'); if (cur && any && !r) cur.scrollIntoView({ block:'center' });
+}
+const runTitle = r => r.mode === 'lesson' ? LESSONS.find(l => l.id === r.lid).title : r.mode === 'topic' ? 'Закрепление: ' + LESSONS.find(l => l.id === r.lid).title : 'Тренировка';
+function openLesson(lid) {
+  if (S.run && S.run.mode === 'lesson' && S.run.lid === lid && S.run.ids.every(id => CARDS[id])) { run = S.run; return show(); }
+  start('lesson', lid);
 }
 
 /* ---------- прохождение ---------- */
 let run = null;
-function start(mode, lesson) {
-  let cards;
-  if (mode === 'lesson') cards = lesson.cards.slice();
-  else {
-    const d = shuffle(due()).slice(0, 12).map(id => CARDS[id]);
-    const pool = shuffle(LESSONS.filter(l => S.done[l.id]).flatMap(l => l.cards).filter(c => c.t !== 'info' && !d.includes(c)));
-    cards = d.concat(pool.slice(0, Math.max(0, 10 - d.length)));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function start(mode, lid) {
+  let ids;
+  const isTask = c => c.t !== 'info';
+  if (mode === 'lesson') ids = LESSONS.find(l => l.id === lid).cards.map(c => c.id);
+  else if (mode === 'topic') {
+    const l = LESSONS.find(l => l.id === lid), d = shuffle(due(lid));
+    const rest = shuffle([...(l.extra || []), ...l.cards].filter(isTask).map(c => c.id).filter(id => !d.includes(id)));
+    ids = d.concat(rest).slice(0, 12);
+  } else {
+    const d = shuffle(due()).slice(0, 6);
+    const w = weak().map(x => x.l), done = LESSONS.filter(l => S.done[l.id]);
+    const fromWeak = shuffle(w.flatMap(l => [...(l.extra || []), ...l.cards]).filter(isTask).map(c => c.id).filter(id => !d.includes(id))).slice(0, 4);
+    const pool = shuffle(done.flatMap(l => [...l.cards, ...(l.extra || [])]).filter(isTask).map(c => c.id).filter(id => !d.includes(id) && !fromWeak.includes(id)));
+    ids = shuffle(d.concat(fromWeak)).concat(pool).slice(0, 12);
   }
-  run = { mode, lesson, cards, i:0, clean:0, xp:0, tasks:cards.filter(c => c.t !== 'info').length, seen:new Set() };
-  show();
+  run = S.run = { mode, lid, ids, i:0, max:0, clean:0, xp:0, st:{} };
+  save(); show();
 }
 let card, st;
+const V = () => card.v ? Object.assign({}, card, card.v[st.vi]) : card; /* карточка с подставленным вариантом данных */
 function show() {
-  if (run.i >= run.cards.length) return finish();
-  card = run.cards[run.i];
-  st = { tries:0, over:false };
-  $('head').innerHTML = `<button class="x" id="quit" aria-label="Выйти из урока">×</button><div class="bar"><div style="width:${run.i / run.cards.length * 100}%"></div></div>`;
+  closeSheet();
+  if (run.i >= run.ids.length) return finish();
+  card = CARDS[run.ids[run.i]];
+  st = run.st[run.i] = run.st[run.i] || { vi: card.v ? Math.random() * card.v.length | 0 : 0, tries:0 };
+  save();
+  const n = run.ids.length;
+  $('head').innerHTML = `<button class="nav" id="quit" aria-label="Выйти, прогресс сохранится">×</button><button class="nav" id="back" aria-label="Предыдущий шаг" ${run.i ? '' : 'disabled'}>‹</button><div class="bar"><div class="seen" style="width:${(run.max + 1) / n * 100}%"></div><div style="width:${run.i / n * 100}%"></div></div><span class="step">${run.i + 1}/${n}</span><button class="nav" id="fwd" aria-label="Следующий шаг" ${run.i < run.max ? '' : 'disabled'}>›</button>`;
   $('quit').onclick = home;
+  $('back').onclick = () => { run.i--; show(); };
+  $('fwd').onclick = () => { run.i++; show(); };
   VIEW[card.t]();
+  if (st.done && card.t !== 'info') { lock(); st.done === 'ok' ? right(true) : reveal(true); }
   $('main').scrollTop = 0;
 }
-const codeBox = html => html ? `<pre>${html}</pre>` : '';
-const stdin = () => card.stdin ? `<p class="lbl">Пользователь вводит: ${esc(card.stdin.split('\n').join(', '))}</p>` : '';
+const codeBox = (html, id) => html ? `<pre${id ? ` id="${id}"` : ''}>${html}</pre>` : '';
+const stdinNote = () => card.stdin ? `<p class="lbl">Пользователь вводит: ${esc(card.stdin.split('\n').join(', '))}</p>` : '';
+const explainBtn = (code, after) => code ? `<button class="link" id="xbtn">Разбор кода</button>` : '';
+function bindExplain(code) { const b = $('xbtn'); if (b) b.onclick = () => openSheet(code); }
 function checkBtn(on) { $('foot').innerHTML = `<button class="big" id="go" ${on ? '' : 'disabled'}>Проверить</button>`; $('go').onclick = check; }
-const enable = on => { if ($('go')) $('go').disabled = !on; };
+const enable = on => { if ($('go') && $('go').textContent === 'Проверить') $('go').disabled = !on; };
 
 const VIEW = {
   info() {
-    $('main').innerHTML = `<h2>${card.h}</h2><p>${card.p}</p>${codeBox(card.code && paint(card.code))}${card.out ? `<p class="lbl">На экране:</p><pre class="out">${esc(card.out)}</pre>` : ''}`;
+    $('main').innerHTML = `<h2>${card.h}</h2><p>${card.p}</p>${card.stdin ? stdinNote() : ''}${codeBox(card.code && paint(card.code))}${card.out ? `<p class="lbl">На экране:</p><pre class="out">${esc(card.out)}</pre>` : ''}${explainBtn(card.code)}`;
+    bindExplain(card.code);
     $('foot').innerHTML = '<button class="big" id="go">Дальше</button>';
-    $('go').onclick = next;
+    $('go').onclick = () => { if (run.st[run.i]) run.st[run.i].done = 'ok'; next(); };
   },
   pick() {
-    st.order = shuffle(card.opts.map((_, i) => i)); st.sel = null;
-    $('main').innerHTML = `<h2>${card.q}</h2>${codeBox(card.code && paint(card.code))}${st.order.map(i => `<button class="opt" data-i="${i}">${esc(card.opts[i])}</button>`).join('')}`;
-    document.querySelectorAll('.opt').forEach(b => b.onclick = () => {
-      if (st.over) return;
-      st.sel = +b.dataset.i;
-      document.querySelectorAll('.opt').forEach(x => x.className = 'opt' + (x === b ? ' sel' : ''));
+    st.order = st.order || shuffle(card.opts.map((_, i) => i));
+    $('main').innerHTML = `<h2>${card.q}</h2>${stdinNote()}${codeBox(card.code && paint(card.code))}${st.order.map(i => `<button class="opt ${st.sel === i ? 'sel' : ''}" data-i="${i}">${esc(card.opts[i])}</button>`).join('')}${explainBtn(card.code)}`;
+    bindExplain(card.code);
+    qa('.opt').forEach(b => b.onclick = () => {
+      if (st.done) return;
+      st.sel = +b.dataset.i; save();
+      qa('.opt').forEach(x => x.className = 'opt' + (x === b ? ' sel' : ''));
       checkBtn(true);
     });
-    checkBtn(false);
+    checkBtn(st.sel != null);
   },
   slots() {
-    st.bank = shuffle(card.bank); st.put = card.a.map(() => null); st.cur = 0;
-    $('main').innerHTML = `<h2>${card.q}</h2>${stdin()}<pre id="code"></pre><div class="bank" id="bank"></div>`;
-    drawSlots(); checkBtn(false);
+    if (!st.bank) { st.bank = shuffle(card.bank); st.put = card.a.map(() => null); st.cur = 0; }
+    $('main').innerHTML = `<h2>${card.q}</h2>${stdinNote()}<pre id="code"></pre><div class="bank" id="bank"></div>`;
+    drawSlots(); checkBtn(st.cur < 0);
   },
   type() {
+    st.vals = st.vals || card.a.map(() => '');
     const size = card.a.map(v => Math.min(26, Math.max(3, v[0].length + 2)));
     let k = 0;
-    $('main').innerHTML = `<h2>${card.q}</h2>${stdin()}${codeBox(paint(card.code).replace(/___/g, () => `<input ${ATTR} aria-label="Пропуск ${k + 1}" style="width:calc(${size[k++]}ch + 18px)">`))}<button class="link" id="hint">Подсказка</button>`;
-    $('hint').onclick = () => { $('hint').outerHTML = `<p class="dim">${esc(card.hint)}</p>`; };
-    const ins = [...document.querySelectorAll('pre input')];
+    $('main').innerHTML = `<h2>${card.q}</h2>${stdinNote()}${codeBox(paint(card.code).replace(/___/g, () => `<input autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="done" aria-label="Пропуск ${k + 1}" style="width:calc(${size[k++]}ch + 18px)">`))}${st.hint ? `<p class="dim">${esc(card.hint)}</p>` : '<button class="link" id="hint">Подсказка</button>'}`;
+    if ($('hint')) $('hint').onclick = () => { st.hint = true; save(); $('hint').outerHTML = `<p class="dim">${esc(card.hint)}</p>`; };
+    const ins = qa('pre input');
     ins.forEach((el, i) => {
-      el.oninput = () => { el.classList.remove('wrong'); enable(ins.every(x => x.value.trim())); };
-      el.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); ins[i + 1] ? ins[i + 1].focus() : $('go').id === 'go' && !$('go').disabled && $('go').click(); } };
+      el.value = st.vals[i];
+      el.oninput = () => { el.classList.remove('wrong'); st.vals[i] = el.value; save(); enable(ins.every(x => x.value.trim())); };
+      el.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); if (ins[i + 1]) ins[i + 1].focus(); else if ($('go') && !$('go').disabled) $('go').click(); } };
     });
-    checkBtn(false); keys();
+    checkBtn(ins.every(x => x.value.trim())); keys();
   },
   out() {
-    $('main').innerHTML = `<h2>${card.q}</h2>${codeBox(paint(card.code))}<p class="lbl">Напиши, что будет на экране:</p><textarea ${ATTR} id="ans" aria-label="Вывод программы"></textarea>`;
-    $('ans').oninput = () => { $('ans').classList.remove('wrong'); enable($('ans').value.trim()); };
-    checkBtn(false);
+    const c = V();
+    $('main').innerHTML = `<h2>${c.q}</h2>${stdinNote()}${codeBox(paint(c.code))}<p class="lbl">Напиши, что будет на экране:</p><textarea autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" id="ans" aria-label="Вывод программы"></textarea>${explainBtn(c.code)}`;
+    bindExplain(c.code);
+    $('ans').value = st.text || '';
+    $('ans').oninput = () => { $('ans').classList.remove('wrong'); st.text = $('ans').value; save(); enable($('ans').value.trim()); };
+    checkBtn((st.text || '').trim());
   },
   order() {
-    st.pool = shuffle(card.lines.map((_, i) => i)); st.ans = [];
-    if (st.pool.every((v, i) => v === i)) st.pool.reverse();
-    $('main').innerHTML = `<h2>${card.q}</h2><div class="drop lines" id="drop"></div><div class="lines" id="pool"></div>`;
-    drawOrder(); checkBtn(false);
-  }
+    if (!st.pool) { st.pool = shuffle(card.lines.map((_, i) => i)); if (st.pool.every((v, i) => v === i)) st.pool.reverse(); st.ans = []; }
+    $('main').innerHTML = `<h2>${card.q}</h2>${stdinNote()}<div class="drop lines" id="drop"></div><div class="lines" id="pool"></div>`;
+    drawOrder(); checkBtn(st.ans.length === card.lines.length);
+  },
+  line() {
+    $('main').innerHTML = `<h2>${card.q}</h2><p class="lbl">Нажми на строку с ошибкой</p><pre class="lns">${card.code.split('\n').map((l, i) => `<button class="ln ${st.sel === i ? 'sel' : ''}" data-n="${i}">${paint(l) || ' '}</button>`).join('')}</pre>`;
+    qa('.ln').forEach(b => b.onclick = () => {
+      if (st.done) return;
+      st.sel = +b.dataset.n; save();
+      qa('.ln').forEach(x => x.classList.toggle('sel', x === b)); qa('.ln').forEach(x => x.classList.remove('wrong'));
+      checkBtn(true);
+    });
+    checkBtn(st.sel != null);
+  },
 };
-const ATTR = 'autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="done"';
 
 function drawSlots(marks) {
   let k = 0;
   $('code').innerHTML = paint(card.code).replace(/___/g, () => {
     const i = k++, p = st.put[i];
-    return `<button class="slot ${p === null ? '' : 'full'} ${i === st.cur && !st.over ? 'cur' : ''} ${marks ? (marks[i] ? 'good' : 'wrong') : ''}" data-s="${i}" aria-label="Место ${i + 1}">${p === null ? '&nbsp;' : esc(st.bank[p])}</button>`;
+    return `<button class="slot ${p === null ? '' : 'full'} ${i === st.cur && !st.done ? 'cur' : ''} ${marks ? (marks[i] ? 'good' : 'wrong') : ''}" data-s="${i}" aria-label="Место ${i + 1}">${p === null ? '&nbsp;' : esc(st.bank[p])}</button>`;
   });
   $('bank').innerHTML = st.bank.map((w, i) => `<button class="chip ${st.put.includes(i) ? 'used' : ''}" data-b="${i}">${esc(w)}</button>`).join('');
-  document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => {
-    if (st.over) return;
-    const i = +b.dataset.s; st.put[i] = null; st.cur = i; checkBtn(false); drawSlots();
+  qa('[data-s]').forEach(b => b.onclick = () => {
+    if (st.done) return;
+    const i = +b.dataset.s; st.put[i] = null; st.cur = i; save(); checkBtn(false); drawSlots();
   });
-  document.querySelectorAll('[data-b]').forEach(b => b.onclick = () => {
+  qa('[data-b]').forEach(b => b.onclick = () => {
     const i = +b.dataset.b;
-    if (st.over || st.put.includes(i) || st.cur < 0) return;
-    st.put[st.cur] = i; st.cur = st.put.indexOf(null);
+    if (st.done || st.put.includes(i) || st.cur < 0) return;
+    st.put[st.cur] = i; st.cur = st.put.indexOf(null); save();
     checkBtn(st.cur < 0); drawSlots();
   });
 }
@@ -248,24 +313,24 @@ function drawOrder() {
   const btn = (i, a) => `<button class="chip" data-${a}="${i}">${paint(card.lines[i])}</button>`;
   $('drop').innerHTML = st.ans.map(i => btn(i, 'u')).join('') || '<div class="hintline">Нажимай на строки в нужном порядке</div>';
   $('pool').innerHTML = st.pool.filter(i => !st.ans.includes(i)).map(i => btn(i, 'p')).join('');
-  const go = (a, f) => document.querySelectorAll(`[data-${a}]`).forEach(b => b.onclick = () => {
-    if (st.over) return;
-    f(+b.dataset[a]); checkBtn(st.ans.length === card.lines.length); drawOrder();
+  const go = (a, f) => qa(`[data-${a}]`).forEach(b => b.onclick = () => {
+    if (st.done) return;
+    f(+b.dataset[a]); save(); checkBtn(st.ans.length === card.lines.length); drawOrder();
   });
   go('p', i => st.ans.push(i)); go('u', i => st.ans = st.ans.filter(x => x !== i));
 }
 /* ряд символов, которые на айфоне долго искать */
 function keys() {
-  const list = [';', '=', '"', '(', ')', '<', '>', '+', '-', '%', '!', '&', '|', '$', '{', '}', '.', '*', '/'];
+  const list = [';', '=', '"', '(', ')', '<', '>', '+', '-', '%', '!', '&', '|', '$', '{', '}', '[', ']', '.', ',', '*', '/', "'"];
   const row = document.createElement('div'); row.className = 'keys';
   row.innerHTML = list.map(c => `<button tabindex="-1" data-c="${esc(c)}">${esc(c)}</button>`).join('');
   $('foot').prepend(row);
   let last = document.querySelector('pre input');
-  document.querySelectorAll('pre input').forEach(i => i.onfocus = () => last = i);
+  qa('pre input').forEach(i => i.addEventListener('focus', () => last = i));
   row.querySelectorAll('button').forEach(b => {
     b.onmousedown = e => e.preventDefault();
     b.onclick = () => {
-      if (st.over) return;
+      if (st.done || !last) return;
       const s = last.selectionStart ?? last.value.length, e = last.selectionEnd ?? s;
       last.focus(); last.setRangeText(b.dataset.c, s, e, 'end'); last.dispatchEvent(new Event('input'));
     };
@@ -273,88 +338,157 @@ function keys() {
 }
 
 /* ---------- проверка ---------- */
+const answerKey = () => card.t === 'slots' ? st.put.map(p => st.bank[p]).join('\x01') : card.t === 'type' ? st.vals.map(norm).join('\x01') : card.t === 'order' ? st.ans.join() : '';
+const myCode = () => card.t === 'slots' ? fill(card.code, st.put.map(p => st.bank[p])) : card.t === 'type' ? fill(card.code, st.vals.map(v => v.trim())) : card.t === 'order' ? st.ans.map(i => card.lines[i]).join('\n') : '';
 function check() {
   let ok = false, note = '';
   if (card.t === 'pick') {
     ok = st.sel === card.a;
     document.querySelector('.opt.sel').classList.add(ok ? 'good' : 'wrong');
+  } else if (card.t === 'line') {
+    ok = st.sel === card.a;
+    document.querySelector('.ln.sel').classList.add(ok ? 'good' : 'wrong');
+    if (!ok) note = 'В этой строке всё в порядке. Ищи дальше.';
   } else if (card.t === 'slots') {
     const m = st.put.map((p, i) => st.bank[p] === card.a[i]);
-    ok = m.every(Boolean); st.over = ok; drawSlots(m);
+    ok = m.every(Boolean); drawSlots(m);
   } else if (card.t === 'type') {
-    const ins = [...document.querySelectorAll('pre input')];
+    const ins = qa('pre input');
     const m = ins.map((el, i) => card.a[i].some(v => norm(v) === norm(el.value)));
     ins.forEach((el, i) => { el.classList.toggle('good', m[i]); el.classList.toggle('wrong', !m[i]); });
     ok = m.every(Boolean);
     if (!ok) {
-      const bad = m.indexOf(false), got = norm(ins[bad].value), vs = card.a[bad].map(norm);
-      if (vs.some(v => v.toLowerCase() === got.toLowerCase())) note = 'Почти: проверь большие и маленькие буквы.';
+      const b = m.indexOf(false), got = norm(ins[b].value), vs = card.a[b].map(norm);
+      if (vs.some(v => v.toLowerCase() === got.toLowerCase())) note = 'Почти: проверь большие и маленькие буквы. Для C# <code>Console</code> и <code>console</code> — разные слова.';
       else if (vs.some(v => v === got + ';')) note = 'Почти: не хватает точки с запятой.';
       else if (vs.some(v => v + ';' === got)) note = 'Почти: точка с запятой здесь лишняя.';
     }
   } else if (card.t === 'out') {
-    ok = normOut($('ans').value) === normOut(card.out);
+    ok = normOut($('ans').value) === normOut(V().out);
     $('ans').classList.add(ok ? 'good' : 'wrong');
-    if (!ok && normOut($('ans').value).toLowerCase() === normOut(card.out).toLowerCase()) note = 'Почти: проверь большие и маленькие буквы.';
+    if (!ok && normOut($('ans').value).toLowerCase() === normOut(V().out).toLowerCase()) note = 'Почти: проверь большие и маленькие буквы.';
   } else if (card.t === 'order') {
     const a = st.ans.join(); ok = [card.lines.map((_, i) => i), ...(card.alt || [])].some(v => v.join() === a);
     $('drop').querySelectorAll('.chip').forEach(c => c.classList.add(ok ? 'good' : 'wrong'));
   }
-  ok ? right() : wrong(note);
+  ok ? (lock(), settle(st.tries === 0), st.done = 'ok', save(), right()) : wrong(note);
 }
 function settle(clean) {
-  const first = !run.seen.has(card.id); run.seen.add(card.id);
-  if (first) { schedule(card.id, clean); if (clean) run.clean++; }
-  const xp = clean && first ? 10 : 5;
+  if (st.counted) return; st.counted = true;
+  schedule(card.id, clean, run.mode);
+  const s = S.stat[card.lid] = S.stat[card.lid] || { ok:0, bad:0 }; clean ? s.ok++ : s.bad++;
+  if (clean) run.clean++;
+  const xp = clean ? 10 : 3;
   run.xp += xp; S.xp += xp; touchDay(); save();
 }
 const blur = () => document.activeElement && document.activeElement.blur();
-function lock() { st.over = true; document.querySelectorAll('pre input, textarea').forEach(i => i.readOnly = true); blur(); }
-function right() {
-  lock(); settle(st.tries === 0);
-  const showOut = card.out && card.t !== 'out';
-  $('foot').innerHTML = `<div class="fb ok" role="status"><b>${st.tries ? 'Теперь верно' : 'Верно'}</b>${card.why}${showOut ? `<pre class="out">${esc(card.out)}</pre>` : ''}</div><button class="big" id="go">Дальше</button>`;
+function lock() { qa('pre input, textarea').forEach(i => i.readOnly = true); blur(); }
+
+/* что получилось у программы: вывод, ошибка компиляции, падение, зависание */
+const EXC = { FormatException:'текст нельзя превратить в число', DivideByZeroException:'деление на ноль', IndexOutOfRangeException:'нет элемента с таким номером', ArgumentOutOfRangeException:'нет элемента с таким номером', NullReferenceException:'обращение к объекту, которого нет (null)', OverflowException:'число не помещается в тип', KeyNotFoundException:'в словаре нет такого ключа', StackOverflowException:'метод бесконечно вызывает сам себя', ArgumentNullException:'вместо значения пришёл null (например, ввод закончился)', InvalidOperationException:'действие сейчас невозможно', InvalidCastException:'нельзя превратить в этот тип', ArgumentException:'передано неподходящее значение', Exception:'ошибка во время работы' };
+function resHtml(r, title) {
+  if (!r) return '';
+  const [kind, line, code, text] = r;
+  if (kind === 'err') return `<p class="lbl">${title}</p><div class="res-err">Не соберётся${line ? `, строка ${line}` : ''}: ${esc(text)}<small>Сообщение компилятора C#, код ${esc(code)}</small></div>`;
+  if (kind === 'throw') { const [o, m] = text.split('\x03'); return `<p class="lbl">${title}</p>${o.trim() ? `<pre class="out">${esc(o)}</pre>` : ''}<div class="res-err">Программа упала: ${esc(EXC[code] || 'ошибка во время работы')}<small>${esc(code)}: ${esc(m || '')}</small></div>`; }
+  if (kind === 'loop') return `<p class="lbl">${title}</p>${text.trim() ? `<pre class="out">${esc(text.slice(0, 160))}…</pre>` : ''}<div class="res-err">Программа зависла: цикл не заканчивается</div>`;
+  return `<p class="lbl">${title}</p><pre class="out">${text.trim() ? esc(text) : '<span class="dim">(ничего не напечатала)</span>'}</pre>`;
+}
+function right(again) {
+  const c = V(), r = card.res;
+  let extra = '';
+  if (card.t === 'pick' || card.t === 'line') extra = card.code && r ? resHtml(r, r[0] === 'err' ? 'Что скажет компилятор' : r[0] === 'out' ? 'Программа выведет' : 'Что будет') : '';
+  else if (card.t !== 'out' && c.out) extra = `<p class="lbl">Программа выведет</p><pre class="out">${esc(c.out)}</pre>`;
+  const code = card.t === 'out' ? c.code : card.t === 'info' ? null : card.code ? (card.t === 'slots' || card.t === 'type' ? myCode() : card.code) : card.t === 'order' ? myCode() : null;
+  $('foot').innerHTML = `<div class="fb ok" role="status"><b>${st.tries ? 'Теперь верно' : 'Верно'}</b><p>${c.why}</p>${extra}${code ? `<button class="link" id="xbtn">Разбор кода</button>` : ''}</div><button class="big" id="go">Дальше</button>`;
+  if (code) $('xbtn').onclick = () => openSheet(code);
   $('go').onclick = next;
 }
 function wrong(note) {
-  st.tries++; blur();
-  $('foot').innerHTML = `<div class="fb no" role="status"><b>Пока нет</b>${note || 'Попробуй ещё раз или посмотри ответ.'}</div><div class="row"><button class="big ghost" id="ans2">Ответ</button><button class="big" id="go">Ещё раз</button></div>`;
-  $('go').onclick = retry; $('ans2').onclick = reveal;
+  st.tries++; save(); blur();
+  let extra = '';
+  if (['slots', 'type', 'order'].includes(card.t)) {
+    const key = answerKey(), ix = RES && RES.cards[card.id] ? RES.cards[card.id][key] : undefined;
+    const r = ix != null ? RES.msgs[ix].split('\x02') : null;
+    if (r) {
+      const same = r[0] === 'out' && card.out != null && normOut(r[3]) === normOut(card.out);
+      extra = `<p class="lbl">Твоя программа</p><pre>${paint(myCode())}</pre>` + resHtml(r, 'Что она сделает') +
+        (same ? '<p>Вывод совпал, но решение не то, о котором спрашивают. Перечитай задание.</p>' : card.out != null ? `<p class="lbl">А нужно</p><pre class="out">${esc(card.out)}</pre>` : '');
+    } else if (card.t === 'type') extra = '<p class="dim">Такой вариант заранее не запускался, поэтому его результат показать не могу. Сравни с подсказкой или посмотри ответ.</p>';
+  } else if (card.t === 'out') {
+    extra = `<div class="two"><div><p class="lbl">Ты написал</p><pre class="out">${esc($('ans').value.trim())}</pre></div><div><p class="lbl">Программа выведет</p><pre class="out">${esc(V().out)}</pre></div></div><p class="dim">Проследи программу ещё раз по шагам и попробуй снова. Или нажми «Ответ», чтобы прочитать объяснение.</p>`;
+  }
+  $('foot').innerHTML = `<div class="fb no" role="status"><b>Пока нет</b>${note ? `<p>${note}</p>` : extra ? '' : '<p>Попробуй ещё раз или посмотри ответ.</p>'}${extra}</div><div class="row"><button class="big ghost" id="ans2">Ответ</button><button class="big" id="go">Ещё раз</button></div>`;
+  $('go').onclick = retry; $('ans2').onclick = () => { lock(); settle(false); st.done = 'shown'; requeue(); save(); reveal(); };
 }
+function requeue() { if (!st.requeued) { st.requeued = true; run.ids.push(card.id); } }
 function retry() {
-  if (card.t === 'pick') { document.querySelectorAll('.opt').forEach(o => o.className = 'opt'); st.sel = null; checkBtn(false); }
+  if (card.t === 'pick') { qa('.opt').forEach(o => o.className = 'opt'); st.sel = null; checkBtn(false); }
+  else if (card.t === 'line') { qa('.ln').forEach(o => o.className = 'ln'); st.sel = null; checkBtn(false); }
   else if (card.t === 'slots') { st.put = st.put.map((p, i) => st.bank[p] === card.a[i] ? p : null); st.cur = st.put.indexOf(null); checkBtn(false); drawSlots(); }
   else if (card.t === 'order') { st.ans = []; checkBtn(false); drawOrder(); }
   else {
     checkBtn(true); if (card.t === 'type') keys();
     const el = document.querySelector('pre input.wrong, textarea'); if (el) el.focus();
   }
+  save();
 }
-function answer() {
-  if (card.t === 'pick') return esc(card.opts[card.a]);
-  if (card.t === 'out') return esc(card.out);
-  return paint(card.t === 'order' ? card.lines.join('\n') : fill(card.code, card.t === 'type' ? card.a.map(v => v[0]) : card.a));
+function answerCode() {
+  if (card.t === 'order') return card.lines.join('\n');
+  if (card.t === 'slots') return fill(card.code, card.a);
+  if (card.t === 'type') return fill(card.code, card.a.map(v => v[0]));
+  return V().code || '';
 }
 function reveal() {
-  lock(); settle(false);
-  run.cards.push(card); /* вернётся в конце */
-  $('foot').innerHTML = `<div class="fb"><b>Правильный ответ</b><pre>${answer()}</pre><p style="margin:10px 0 0">${card.why}</p></div><button class="big" id="go">Дальше</button>`;
+  const c = V();
+  let body;
+  if (card.t === 'pick') body = `<pre>${esc(card.opts[card.a])}</pre>`;
+  else if (card.t === 'out') body = `<pre class="out">${esc(c.out)}</pre>`;
+  else if (card.t === 'line') body = `<pre>${paint(card.code.split('\n')[card.a])}</pre>${resHtml(card.res, 'Что скажет компилятор')}`;
+  else body = `<pre>${paint(answerCode())}</pre>${c.out ? `<p class="lbl">Программа выведет</p><pre class="out">${esc(c.out)}</pre>` : ''}`;
+  const code = card.t === 'pick' ? card.code : answerCode();
+  $('foot').innerHTML = `<div class="fb"><b>Правильный ответ</b>${body}<p>${c.why}</p><p class="dim">Это задание вернётся в конце, а потом в тренировке.</p>${code ? `<button class="link" id="xbtn">Разбор кода</button>` : ''}</div><button class="big" id="go">Дальше</button>`;
+  if (code) $('xbtn').onclick = () => openSheet(code);
   $('go').onclick = next;
+  if (card.t === 'slots') { st.put = card.a.map(a => st.bank.indexOf(a)); drawSlots(); }
+  if (card.t === 'line') qa('.ln').forEach((b, i) => b.classList.toggle('good', i === card.a));
 }
-function next() { run.i++; show(); }
+function next() {
+  if (card.t === 'info' && !st.done) st.done = 'ok';
+  run.i++; run.max = Math.max(run.max, run.i); save(); show();
+}
 function finish() {
   if (run.mode === 'lesson') {
-    const old = S.done[run.lesson.id];
-    S.done[run.lesson.id] = { best: Math.max(run.clean, old ? old.best : 0) };
+    const l = LESSONS.find(l => l.id === run.lid), old = S.done[run.lid];
+    S.done[run.lid] = { best: Math.max(run.clean, old ? old.best : 0), n: tasks(l) };
   }
-  touchDay(); save();
-  const n = due().length, i = LESSONS.indexOf(run.lesson), nx = run.mode === 'lesson' && LESSONS[i + 1];
+  const r = run; S.run = null; touchDay(); save();
+  const total = r.ids.filter((id, i) => CARDS[id].t !== 'info' && r.ids.indexOf(id) === i).length;
+  const n = due().length, i = LESSONS.findIndex(l => l.id === r.lid), nx = r.mode === 'lesson' && LESSONS[i + 1];
+  const st = S.stat[r.lid], weakHere = r.mode === 'lesson' && r.clean < total;
   $('head').innerHTML = '';
-  $('main').innerHTML = `<div class="end"><div class="num">${run.clean}/${run.tasks}</div><h2>${run.mode === 'lesson' ? `Урок «${run.lesson.title}» пройден` : 'Тренировка закончена'}</h2><p class="dim">Столько заданий решено с первой попытки. Очков за занятие: ${run.xp}.${n ? ` На повторение: ${n}.` : ''}</p></div>`;
-  $('foot').innerHTML = `${nx ? `<button class="big" id="go" style="margin-bottom:10px">Дальше: ${nx.title}</button>` : ''}<button class="big ${nx ? 'ghost' : ''}" id="toHome">К списку уроков</button>`;
-  if (nx) $('go').onclick = () => start('lesson', nx);
-  $('toHome').onclick = home;
+  $('main').innerHTML = `<div class="end"><div class="num">${r.clean}/${total}</div><h2>${r.mode === 'lesson' ? `Урок «${esc(runTitle(r))}» пройден` : r.mode === 'topic' ? 'Тема закреплена' : 'Тренировка закончена'}</h2><p class="dim">Столько заданий решено с первой попытки. Очков за занятие: ${r.xp}.${n ? ` На повторение: ${n}.` : ''}</p></div>`;
+  $('foot').innerHTML = `${nx ? `<button class="big" id="go" style="margin-bottom:10px">Дальше: ${esc(nx.title)}</button>` : ''}${weakHere ? `<button class="big ghost" id="fix" style="margin-bottom:10px">Закрепить эту тему</button>` : ''}<button class="big ghost" id="toHome">К списку уроков</button>`;
+  if (nx) $('go').onclick = () => openLesson(nx.id);
+  if (weakHere) $('fix').onclick = () => start('topic', r.lid);
+  $('toHome').onclick = () => { run = null; home(); };
 }
+
+/* ---------- разбор кода ---------- */
+function openSheet(code) {
+  const lines = code.split('\n');
+  $('sheetBody').innerHTML = `<p class="dim" style="margin-top:0">Нажми на строку — увидишь, что она делает и что значит каждое слово.</p>` + lines.map((l, i) => {
+    if (!l.trim()) return '';
+    const x = explainLine(l);
+    return `<div class="xl" id="xl${i}"><button data-x="${i}">${paint(l.trim())}</button><div class="ex">${x.sum ? `<p class="sum">${esc(x.sum)}</p>` : ''}<dl>${x.parts.map(p => `<dt>${esc(p.w)}</dt><dd>${esc(p.text.replace(/^\S+ — /, ''))}</dd>`).join('')}</dl></div></div>`;
+  }).join('');
+  qa('[data-x]').forEach(b => b.onclick = () => $('xl' + b.dataset.x).classList.toggle('on'));
+  const first = document.querySelector('.xl'); if (first && lines.filter(l => l.trim()).length === 1) first.classList.add('on');
+  $('sheet').classList.add('on'); blur();
+}
+function closeSheet() { $('sheet').classList.remove('on'); }
+$('sheetX').onclick = closeSheet;
+$('sheet').onclick = e => { if (e.target === $('sheet')) closeSheet(); };
 
 /* клавиатура айфона закрывает низ экрана — подгоняем высоту, чтобы кнопка была видна */
 if (window.visualViewport) {
@@ -366,7 +500,7 @@ if (window.visualViewport) {
   };
   visualViewport.addEventListener('resize', fit); visualViewport.addEventListener('scroll', fit);
 }
-if ('serviceWorker' in navigator && location.protocol === 'https:' || location.hostname === 'localhost') navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
 home();
 </script>
 </body>
